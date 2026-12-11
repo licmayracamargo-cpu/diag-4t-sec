@@ -1,0 +1,143 @@
+const D=require('docx');
+const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,BorderStyle,ShadingType,AlignmentType,Footer,PageNumber,Tab,TabStopType,VerticalAlign}=D;
+const W=10080,F="Arial";
+const none={style:BorderStyle.NONE,size:0,color:"FFFFFF"};const NB={top:none,bottom:none,left:none,right:none};
+const gl={style:BorderStyle.SINGLE,size:4,color:"999999"};const GB={top:gl,bottom:gl,left:gl,right:gl};
+const run=(t,o={})=>new TextRun({text:t,font:F,size:22,...o});
+const para=(t,o={})=>new Paragraph({spacing:{before:o.before??0,after:o.after??70},alignment:o.align,indent:o.indent,keepNext:o.keepNext,keepLines:true,shading:o.fill?{type:ShadingType.CLEAR,fill:o.fill,color:"auto"}:undefined,tabStops:o.tabs,children:Array.isArray(t)?t:[run(t,o.run||{})]});
+const sp=()=>para("",{after:50});
+const cell=(ch,w,o={})=>new TableCell({children:ch,width:{size:w,type:WidthType.DXA},borders:o.borders||NB,shading:o.fill?{type:ShadingType.CLEAR,fill:o.fill,color:"auto"}:undefined,margins:{top:60,bottom:60,left:100,right:100},verticalAlign:VerticalAlign.CENTER});
+function banner(t,s,c){return new Table({width:{size:W,type:WidthType.DXA},columnWidths:[W],rows:[new TableRow({children:[cell([para([run(t,{bold:true,size:30,color:"FFFFFF"})],{align:AlignmentType.CENTER,after:0}),para([run(s,{size:22,color:"FFFFFF"})],{align:AlignmentType.CENTER,after:0})],W,{fill:c})]})]});}
+function info(){const L=t=>para([run(t,{bold:true,size:20})],{after:0});
+ const r=(a)=>[cell([L(a)],1800,{borders:GB,fill:"F2F2F2"}),cell([para("",{after:0})],3240,{borders:GB})];
+ const row=(a,b)=>new TableRow({height:{value:440,rule:"atLeast"},children:[...r(a),...r(b)]});
+ return new Table({width:{size:W,type:WidthType.DXA},columnWidths:[1800,3240,1800,3240],rows:[row("Unidad Educativa:","Gestión:"),row("Nombre y apellidos:","Fecha:"),row("Curso / Paralelo:","Docente:"),row("Carnet / Cód. RUDE:","Edad:")]});}
+const subj=(name,n,color)=>para([run(name.toUpperCase(),{bold:true,size:24,color:"FFFFFF"}),new TextRun({children:[new Tab(),"Puntaje: ____ / "+n],font:F,size:20,color:"FFFFFF",bold:true})],{before:220,after:100,fill:color,keepNext:true,tabs:[{type:TabStopType.RIGHT,position:W}]});
+const qn=(i,q)=>para([run(i+". ",{bold:true}),run(q)],{before:60,after:40,keepNext:true,indent:{left:360,hanging:360}});
+const opt=(o)=>para(o.map((x,i)=>"ABCD"[i]+") "+x).join("      "),{indent:{left:360},after:70});
+const ans=(t)=>para("Respuesta: "+t,{indent:{left:360},after:70});
+const mc=(q,o,k)=>({q,o,k,t:"mc"}),fill=(q,k)=>({q,k,t:"fill"}),tf=(q,k)=>({q,k,t:"tf"});
+const S=[];
+const add=(name,color,items)=>S.push({name,color,items});
+
+add("Comunicación y Lenguajes: Lengua Castellana","1F4E79",[
+ mc("En la oración «Llegué temprano y preparé el desayuno», ¿qué tipo de oración es?",["Simple","Compuesta","Interrogativa","Exclamativa"],"B"),
+ mc("Un sinónimo de «efímero» es:",["eterno","pasajero","valioso","antiguo"],"B"),
+ mc("«Tus ojos son dos luceros» es un ejemplo de:",["hipérbole","metáfora","personificación","onomatopeya"],"B"),
+ mc("¿Cuál palabra está correctamente acentuada?",["canción","árbol","lapíz","examén"].map((x,i)=>i===1?"arbol":x),"A"),
+ mc("Un texto cuyo propósito es convencer al lector de una idea es:",["narrativo","descriptivo","argumentativo","instructivo"],"C"),
+ fill("Escribe el sujeto: «Los estudiantes de cuarto curso presentaron su proyecto».","Los estudiantes de cuarto curso")]);
+add("Lengua Extranjera: Inglés","375623",[
+ mc("Yesterday I ______ to the market.",["go","went","gone","going"],"B"),
+ mc("She ______ already finished her homework.",["have","has","is","did"],"B"),
+ mc("The opposite of «difficult» is:",["easy","hard","tall","slow"],"A"),
+ mc("«Where do you live?» significa:",["¿Cuándo vives?","¿Dónde vives?","¿Quién vive?","¿Cómo vives?"],"B"),
+ mc("There ______ three books on the table.",["is","am","are","be"],"C"),
+ mc("If it rains tomorrow, I ______ stay at home.",["will","would have","am","did"],"A")]);
+add("Matemática","7F3F00",[
+ mc("Resuelve: 3x − 5 = 16. El valor de x es:",["5","7","9","11"],"B"),
+ mc("Al factorizar x² − 9 se obtiene:",["(x − 3)²","(x − 3)(x + 3)","(x + 9)(x − 1)","x(x − 9)"],"B"),
+ mc("El área de un círculo de radio 5 cm (π = 3,14) es:",["31,4 cm²","78,5 cm²","15,7 cm²","157 cm²"],"B"),
+ mc("En un triángulo rectángulo con catetos 6 cm y 8 cm, la hipotenusa mide:",["10 cm","14 cm","12 cm","9 cm"],"A"),
+ mc("En el sistema x + y = 10 ; x − y = 2, el valor de x es:",["4","5","6","8"],"C"),
+ mc("La media aritmética de 4, 6, 8, 10 y 12 es:",["6","7","9","8"],"D")]);
+add("Física","7030A0",[
+ mc("La unidad de fuerza en el Sistema Internacional es el:",["joule","newton","watt","pascal"],"B"),
+ mc("Un móvil con MRU a 20 m/s durante 5 s recorre:",["4 m","25 m","100 m","200 m"],"C"),
+ mc("La primera ley de Newton se conoce como ley de:",["acción y reacción","inercia","gravitación","fuerza"],"B"),
+ mc("La energía que tiene un cuerpo por estar en movimiento es:",["potencial","térmica","cinética","química"],"C"),
+ mc("El peso de un cuerpo de 10 kg (g = 10 m/s²) es:",["1 N","10 N","100 N","1 000 N"],"C"),
+ fill("Ley de Ohm: si I = 2 A y R = 5 Ω, entonces V = ______ voltios.","10 V")]);
+add("Química","C55A11",[
+ mc("El símbolo químico del sodio es:",["S","So","Na","N"],"C"),
+ mc("La partícula subatómica con carga negativa es el:",["protón","neutrón","electrón","núcleo"],"C"),
+ mc("El paso de sólido a líquido se llama:",["vaporización","fusión","condensación","sublimación"],"B"),
+ mc("La fórmula química del agua es:",["CO₂","H₂O","O₂","NaCl"],"B"),
+ mc("Una sustancia con pH menor a 7 es:",["básica","neutra","ácida","salina"],"C"),
+ mc("Los elementos de un mismo grupo de la tabla periódica tienen:",["igual masa","propiedades químicas similares","igual número de protones","igual densidad"],"B")]);
+add("Biología – Geografía","548235",[
+ mc("El organelo celular donde se realiza la fotosíntesis es el:",["mitocondria","cloroplasto","ribosoma","núcleo"],"B"),
+ mc("En una cadena alimenticia, los organismos que producen su propio alimento son:",["consumidores","descomponedores","productores","parásitos"],"C"),
+ mc("La molécula que contiene la información genética es el:",["ATP","ADN","glucosa","lípido"],"B"),
+ mc("Sucre, capital constitucional de Bolivia, pertenece al departamento de:",["Potosí","Chuquisaca","Tarija","Cochabamba"],"B"),
+ mc("El lago Titicaca se encuentra en la región del:",["Altiplano","Chaco","Amazonía","Valle"],"A"),
+ fill("¿Con cuántos países limita Bolivia? ______","5 (Brasil, Paraguay, Argentina, Chile y Perú)")]);
+add("Ciencias Sociales","2E75B6",[
+ mc("Bolivia fue fundada como República en el año:",["1809","1825","1879","1952"],"B"),
+ mc("En la Guerra del Pacífico (1879) Bolivia perdió:",["el Acre","su Litoral","el Chaco","el altiplano"],"B"),
+ mc("La Guerra del Chaco (1932-1935) enfrentó a Bolivia con:",["Perú","Chile","Paraguay","Brasil"],"C"),
+ mc("La Revolución Nacional de 1952 trajo, entre otros cambios:",["la fundación de la República","el voto universal y la nacionalización de las minas","la Guerra del Pacífico","la Constitución de 1826"],"B"),
+ mc("La Constitución Política del Estado Plurinacional fue promulgada en:",["1967","2009","1995","2020"],"B"),
+ fill("Escribe la capital constitucional de Bolivia: ______","Sucre")]);
+add("Cosmovisiones, Filosofía y Psicología","7B3F61",[
+ mc("La palabra «filosofía» significa:",["estudio de la conducta","amor a la sabiduría","ciencia de los astros","arte de hablar"],"B"),
+ mc("La psicología estudia:",["los fósiles","la conducta y los procesos mentales","las estrellas","la economía"],"B"),
+ mc("¿Quién fue el maestro de Platón?",["Aristóteles","Sócrates","Descartes","Kant"],"B"),
+ mc("La rama de la filosofía que estudia el conocimiento es la:",["ética","estética","epistemología","lógica"],"C"),
+ mc("La ética estudia:",["la moral y la conducta correcta","los números","las rocas","el lenguaje"],"A"),
+ mc("En la cosmovisión andina, «Suma Qamaña» significa:",["Vivir bien","tierra fértil","dios sol","trueque"],"A")]);
+add("Educación en Valores, Espiritualidades y Religiones","BF8F00",[
+ mc("El valor que consiste en aceptar y respetar las diferencias es:",["intolerancia","respeto","egoísmo","indiferencia"],"B"),
+ mc("Según la Constitución de 2009, el Estado boliviano es:",["confesional","independiente de la religión","teocrático","ateo obligatorio"],"B"),
+ mc("La espiritualidad se relaciona con:",["el comercio","el sentido de la vida y la conexión con lo trascendente","las leyes de tránsito","el deporte"],"B"),
+ tf("Escribe V o F:  «Respetar la diversidad religiosa fortalece la convivencia». (  ____  )","V")]);
+add("Técnica Tecnológica General","595959",[
+ mc("Una medida de seguridad al trabajar en un taller es:",["usar equipo de protección","correr entre las máquinas","ignorar las señales","trabajar sin supervisión"],"A"),
+ mc("Para medir longitudes se usa un:",["martillo","flexómetro","alicate","serrucho"],"B"),
+ mc("Un programa para procesar textos es:",["Excel","Word","Paint","Chrome"],"B"),
+ fill("El teclado y el mouse forman parte del ______ de la computadora (software o hardware).","hardware")]);
+add("Artes Plásticas y Visuales","C00000",[
+ mc("Los colores primarios son:",["rojo, amarillo y azul","verde, naranja y violeta","negro, blanco y gris","rosado, celeste y café"],"A"),
+ mc("La técnica que usa pintura diluida en agua sobre papel es la:",["acuarela","escultura","cerámica","fundición"],"A"),
+ mc("¿Cuál es un artista plástico boliviano?",["Mamani Mamani","Picasso","Dalí","Van Gogh"],"A"),
+ fill("La perspectiva en el dibujo sirve para representar ______ en un plano.","profundidad (tercera dimensión)")]);
+add("Educación Musical","00B0A0",[
+ mc("El pentagrama tiene:",["4 líneas","5 líneas","6 líneas","7 líneas"],"B"),
+ mc("¿Cuál es un instrumento de viento andino?",["zampoña","charango","bombo","violín"],"A"),
+ mc("¿Cuál es una danza folklórica boliviana?",["tango","morenada","samba","flamenco"],"B"),
+ mc("La figura musical que dura 4 tiempos es la:",["negra","blanca","redonda","corchea"],"C")]);
+add("Educación Física y Deportes","ED7D31",[
+ mc("El calentamiento antes de hacer deporte sirve para:",["cansarse más rápido","preparar el cuerpo y prevenir lesiones","dormir mejor","ganar peso"],"B"),
+ mc("En voleibol, cada equipo juega en la cancha con:",["5 jugadores","6 jugadores","7 jugadores","11 jugadores"],"B"),
+ mc("La capacidad de realizar un esfuerzo prolongado se llama:",["fuerza","velocidad","resistencia","flexibilidad"],"C"),
+ tf("Escribe V o F:  «El juego limpio implica respetar las reglas, a los compañeros y a los rivales». (  ____  )","V")]);
+
+const total=S.reduce((a,s)=>a+s.items.length,0);
+const body=[];
+body.push(banner("EVALUACIÓN DIAGNÓSTICA INTEGRAL","CUARTO AÑO DE EDUCACIÓN SECUNDARIA COMUNITARIA PRODUCTIVA","1F4E79"),sp(),info(),sp());
+body.push(para([run("Instrucciones: ",{bold:true}),run("Lee con atención cada pregunta. En las de opción múltiple, encierra la letra de la respuesta correcta; en las demás, escribe tu respuesta en el espacio indicado. Cada pregunta vale 1 punto. Tiempo sugerido: 2 sesiones de 45 minutos (se puede aplicar por áreas). Total: "+total+" puntos.")],{after:60}));
+S.forEach(s=>{body.push(subj(s.name,s.items.length,s.color));
+ s.items.forEach((it,i)=>{body.push(qn(i+1,it.q)); if(it.t==="mc")body.push(opt(it.o)); else if(it.t==="fill")body.push(ans("______________________________"));});});
+body.push(sp(),new Table({width:{size:W,type:WidthType.DXA},columnWidths:[W/2,W/2],rows:[new TableRow({height:{value:520,rule:"atLeast"},children:[
+ cell([para([run("PUNTAJE TOTAL:  ______ / "+total,{bold:true})],{align:AlignmentType.CENTER,after:0})],W/2,{borders:GB,fill:"FFF2CC"}),
+ cell([para([run("NIVEL:  ______________________",{bold:true})],{align:AlignmentType.CENTER,after:0})],W/2,{borders:GB,fill:"FFF2CC"})]})]}));
+
+// Anexo docente
+const pb=()=>new Paragraph({pageBreakBefore:true,children:[]});
+const H=t=>para([run(t,{bold:true,size:26,color:"1F4E79"})],{before:160,after:100,keepNext:true});
+const th=(a,ws)=>new TableRow({tableHeader:true,children:a.map((t,i)=>cell([para([run(t,{bold:true,size:20,color:"FFFFFF"})],{after:0})],ws[i],{borders:GB,fill:"1F4E79"}))});
+const tr=(a,ws,fill,h)=>new TableRow({cantSplit:true,height:h?{value:h,rule:"atLeast"}:undefined,children:a.map((t,i)=>cell([para([run(t,{size:20,bold:i===0&&!fill})],{after:0})],ws[i],{borders:GB,fill}))});
+const wr=[3600,1100,1200,4180];
+const res=new Table({width:{size:W,type:WidthType.DXA},columnWidths:wr,rows:[th(["Asignatura","Máximo","Obtenido","Observaciones / aspectos a reforzar"],wr),
+ ...S.map(s=>tr([s.name,String(s.items.length),"",""],wr,undefined,420)),tr(["TOTAL",String(total),"",""],wr,"FFF2CC",420)]});
+const wl=[1700,2200,6180];
+const lv=new Table({width:{size:W,type:WidthType.DXA},columnWidths:wl,rows:[th(["Puntaje","Nivel de desempeño","Orientación"],wl),
+ tr(["55 – 68","Desarrollo óptimo","Domina los saberes de su curso; proponer actividades de profundización."],wl,"E2EFDA"),
+ tr(["41 – 54","Desarrollo satisfactorio","Buen nivel; reforzar las áreas con menor puntaje."],wl,"FFF2CC"),
+ tr(["28 – 40","Desarrollo aceptable","Nivel básico; planificar refuerzo en las áreas críticas."],wl,"FCE4D6"),
+ tr(["0 – 27","En desarrollo","Requiere apoyo y seguimiento individual; retomar saberes de cursos anteriores."],wl,"F8CBAD")]});
+const wk=[3600,6480];
+const key=new Table({width:{size:W,type:WidthType.DXA},columnWidths:wk,rows:[th(["Asignatura","Claves de respuesta"],wk),
+ ...S.map(s=>tr([s.name,s.items.map((it,i)=>(i+1)+"-"+(it.t==="mc"?it.k:it.k)).join("   ·   ")],wk))]});
+body.push(pb(),banner("ANEXO PARA EL DOCENTE","Resumen de resultados, niveles y claves de respuesta","404040"),sp(),
+ H("Resumen de resultados del estudiante"),para("Estudiante: ______________________________________   Curso: ____________   Fecha: ______________",{after:100}),res,
+ H("Niveles de desempeño"),lv,
+ pb(),H("Claves de respuesta"),key,sp(),
+ para([run("Nota: ",{bold:true,size:20}),run("Los contenidos corresponden a saberes de Cuarto de Secundaria del Currículo Base del Subsistema de Educación Regular (Bolivia). La Lengua Originaria no se incluye por depender del idioma de cada región; puede agregarse una sección propia. Se recomienda contrastar con los textos y la planificación de su unidad educativa.",{size:20})],{after:60}));
+
+const doc=new Document({styles:{default:{document:{run:{font:F,size:22}}}},sections:[{
+ properties:{page:{size:{width:12240,height:18720},margin:{top:1000,bottom:1000,left:1080,right:1080}}},
+ footers:{default:new Footer({children:[new Paragraph({alignment:AlignmentType.CENTER,children:[new TextRun({text:"Evaluación diagnóstica integral – 4.º de Secundaria  •  Página ",font:F,size:18,color:"777777"}),new TextRun({children:[PageNumber.CURRENT],font:F,size:18,color:"777777"})]})]})},
+ children:body}]});
+Packer.toBuffer(doc).then(b=>require('fs').writeFileSync('/mnt/user-data/outputs/Evaluacion_Diagnostica_Integral_4to_Secundaria.docx',b));
+console.log("total",total);
